@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ygo-dex-v1';
+const CACHE_NAME = 'ygo-dex-v2';
 const ASSETS = [
   './',
   './index.html',

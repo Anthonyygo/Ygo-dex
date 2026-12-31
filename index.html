@@ -8,32 +8,103 @@
   <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
-      --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
-      --ok: #22c55e; --warn: #f59e0b; --border: #334155;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
     h1 { margin: 0; font-size: 1.35rem; }
     .sets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+    .btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
     .btn.active { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .card-stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    input, select { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; }
-    .binder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .slot { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-height: 110px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+    input, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .binder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .slot {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
     .slot.received { border-color: var(--ok); }
     .slot.ordered { border-color: var(--warn); }
+    .slot.missing { border-color: var(--border); }
     .ref { font-size: 0.78rem; color: var(--muted); }
     .name { font-weight: 600; font-size: 0.9rem; margin: 4px 0; }
-    .badge { display: inline-block; font-size: 0.75rem; padding: 2px 7px; border-radius: 999px; background: var(--panel-2); }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel-2);
+    }
     .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+    }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
   </style>
 </head>
@@ -45,8 +116,10 @@
       <button class="btn" id="resetBtn">Réinitialiser</button>
     </div>
   </header>
+
   <div class="sets" id="setsBar"></div>
   <div class="stats" id="statsBar"></div>
+
   <div class="toolbar">
     <input type="search" id="searchInput" placeholder="Rechercher nom ou ref..." />
     <select id="statusFilter">
@@ -56,12 +129,15 @@
       <option value="Reçue">Reçue</option>
     </select>
   </div>
+
   <div class="binder-grid" id="binderGrid"></div>
+
   <div class="pagination">
     <button class="btn" id="prevPage">Page précédente</button>
     <span id="pageInfo">Page 1 / 1</span>
     <button class="btn" id="nextPage">Page suivante</button>
   </div>
+
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h3 id="modalTitle" style="margin:0;">Édition carte</h3>
@@ -94,9 +170,11 @@
       </div>
     </div>
   </div>
+
   <script>
     const SETS = ["INFO", "ROTA", "POTE", "DUNE", "BLGG", "MAMO", "MAMS", "BLZD", "YGLD"];
     const STORAGE_KEY = "ygo_dex_state_v1";
+
     function buildDefaultData() {
       const counts = { INFO: 101, ROTA: 101, POTE: 101, DUNE: 101, BLGG: 100, MAMO: 67, MAMS: 85, BLZD: 100, YGLD: 126 };
       const state = {};
@@ -105,22 +183,48 @@
         state[setCode] = [];
         for (let i = 0; i < total; i++) {
           const num = String(i).padStart(3, "0");
-          state[setCode].push({ ref: `${setCode}-FR${num}`, name: `Carte ${setCode} #${num}`, status: "Manquante", rarity: "Commune", edition: "1re Édition", price: 1.0 });
+          state[setCode].push({
+            ref: `${setCode}-FR${num}`,
+            name: `Carte ${setCode} #${num}`,
+            status: "Manquante",
+            rarity: "Commune",
+            edition: "1re Édition",
+            price: 1.0
+          });
         }
       });
       return state;
     }
+
     function loadState() {
-      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
       return buildDefaultData();
     }
-    let state = loadState(), currentSet = "ROTA", currentPage = 0, editingIndex = null;
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    let state = loadState();
+    let currentSet = "ROTA";
+    let currentPage = 0;
+    let editingIndex = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
     function getFilteredCards() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const st = document.getElementById("statusFilter").value;
-      return (state[currentSet] || []).map((card, idx) => ({ card, idx })).filter(({ card }) => (!q || card.name.toLowerCase().includes(q) || card.ref.toLowerCase().includes(q)) && (st === "all" || card.status === st));
+      return (state[currentSet] || [])
+        .map((card, idx) => ({ card, idx }))
+        .filter(({ card }) => {
+          const matchQ = !q || card.name.toLowerCase().includes(q) || card.ref.toLowerCase().includes(q);
+          const matchS = st === "all" || card.status === st;
+          return matchQ && matchS;
+        });
     }
+
     function render() {
       const setsBar = document.getElementById("setsBar");
       setsBar.innerHTML = "";
@@ -131,32 +235,51 @@
         b.onclick = () => { currentSet = s; currentPage = 0; render(); };
         setsBar.appendChild(b);
       });
+
       const cards = state[currentSet] || [];
       const received = cards.filter((c) => c.status === "Reçue").length;
       const ordered = cards.filter((c) => c.status === "Commandée").length;
       const missing = cards.filter((c) => c.status === "Manquante").length;
-      const estMissingValue = cards.filter((c) => c.status === "Manquante").reduce((acc, c) => acc + (Number(c.price) || 0), 0);
+      const estMissingValue = cards
+        .filter((c) => c.status === "Manquante")
+        .reduce((acc, c) => acc + (Number(c.price) || 0), 0);
+
       document.getElementById("statsBar").innerHTML = `
         <div class="card-stat"><div class="ref">Reçues</div><strong>${received} / ${cards.length}</strong></div>
         <div class="card-stat"><div class="ref">Commandées</div><strong>${ordered}</strong></div>
         <div class="card-stat"><div class="ref">Manquantes</div><strong>${missing}</strong></div>
         <div class="card-stat"><div class="ref">Valeur manquantes (est.)</div><strong>${estMissingValue.toFixed(2)} €</strong></div>
       `;
-      const filtered = getFilteredCards(), pageSize = 9, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+      const filtered = getFilteredCards();
+      const pageSize = 9;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
       if (currentPage >= totalPages) currentPage = totalPages - 1;
       const slice = filtered.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
+
       const grid = document.getElementById("binderGrid");
       grid.innerHTML = "";
       slice.forEach(({ card, idx }) => {
         const cls = card.status === "Reçue" ? "received" : card.status === "Commandée" ? "ordered" : "missing";
         const div = document.createElement("div");
         div.className = `slot ${cls}`;
-        div.innerHTML = `<div><div class="ref">${card.ref}</div><div class="name">${card.name}</div></div><div><span class="badge">${card.status}</span> <span class="badge">${card.rarity}</span></div>`;
+        div.innerHTML = `
+          <div>
+            <div class="ref">${card.ref}</div>
+            <div class="name">${card.name}</div>
+          </div>
+          <div>
+            <span class="badge">${card.status}</span>
+            <span class="badge">${card.rarity}</span>
+          </div>
+        `;
         div.onclick = () => openModal(idx);
         grid.appendChild(div);
       });
+
       document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} / ${totalPages}`;
     }
+
     function openModal(idx) {
       editingIndex = idx;
       const card = state[currentSet][idx];
@@ -167,7 +290,11 @@
       document.getElementById("editEdition").value = card.edition || "1re Édition";
       document.getElementById("modalBackdrop").classList.add("open");
     }
-    document.getElementById("cancelModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+
+    document.getElementById("cancelModal").onclick = () => {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    };
+
     document.getElementById("saveModal").onclick = () => {
       if (editingIndex === null) return;
       const card = state[currentSet][editingIndex];
@@ -179,24 +306,38 @@
       document.getElementById("modalBackdrop").classList.remove("open");
       render();
     };
+
     document.getElementById("prevPage").onclick = () => { if (currentPage > 0) { currentPage--; render(); } };
     document.getElementById("nextPage").onclick = () => { currentPage++; render(); };
     document.getElementById("searchInput").oninput = () => { currentPage = 0; render(); };
     document.getElementById("statusFilter").onchange = () => { currentPage = 0; render(); };
+
     document.getElementById("exportCsvBtn").onclick = () => {
       const rows = [["Référence", "Nom", "Statut", "Version possédée", "Édition", "Prix estimé"]];
-      (state[currentSet] || []).forEach((c) => rows.push([c.ref, c.name, c.status, c.rarity, c.edition || "", c.price || 0]));
+      (state[currentSet] || []).forEach((c) => {
+        rows.push([c.ref, c.name, c.status, c.rarity, c.edition || "", c.price || 0]);
+      });
       const csv = rows.map((r) => r.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(";")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = `ygo_dex_${currentSet}.csv`; a.click(); URL.revokeObjectURL(url);
+      a.href = url;
+      a.download = `ygo_dex_${currentSet}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     };
+
     document.getElementById("resetBtn").onclick = () => {
       if (!confirm("Réinitialiser toutes les données par défaut ?")) return;
-      state = buildDefaultData(); saveState(); render();
+      state = buildDefaultData();
+      saveState();
+      render();
     };
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
     render();
   </script>
 </body>
