@@ -6,6 +6,7 @@
   <title>YGO Dex - Ma Collection</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3864'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23ffffff'%3EYGO%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f172a;
@@ -32,10 +33,20 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     h1 { margin: 0; font-size: 1.35rem; }
-    .sets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .net-badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--ok);
+    }
+    .net-badge.offline { color: var(--warn); }
+    .sets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .btn {
       background: var(--panel);
       color: var(--text);
@@ -43,14 +54,24 @@
       padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .btn.active { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
+    .progress-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.2s ease; }
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .card-stat {
       background: var(--panel);
@@ -58,13 +79,14 @@
       border-radius: 10px;
       padding: 12px;
     }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     input, select {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 10px;
       border-radius: 8px;
+      font-size: 0.88rem;
     }
     .binder-grid {
       display: grid;
@@ -72,12 +94,15 @@
       gap: 10px;
       margin-bottom: 14px;
     }
+    @media (max-width: 600px) {
+      .binder-grid { grid-template-columns: repeat(2, 1fr); }
+    }
     .slot {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      min-height: 110px;
+      min-height: 122px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -86,38 +111,61 @@
     .slot.received { border-color: var(--ok); }
     .slot.ordered { border-color: var(--warn); }
     .slot.missing { border-color: var(--border); }
-    .ref { font-size: 0.78rem; color: var(--muted); }
+    .ref { font-size: 0.76rem; color: var(--muted); }
     .name { font-weight: 600; font-size: 0.9rem; margin: 4px 0; }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; }
     .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--panel-2);
     }
-    .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+      padding: 16px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px;
     }
+    .modal label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #020617; color: var(--text); border: 1px solid var(--accent);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; opacity: 0;
+      pointer-events: none; transition: opacity 0.2s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <header>
     <h1>YGO Dex — Ma Collection</h1>
-    <div>
+    <div class="header-actions">
+      <span class="net-badge" id="netBadge">En ligne</span>
       <button class="btn" id="exportCsvBtn">Export CSV</button>
+      <button class="btn" id="exportJsonBtn">Export JSON</button>
+      <button class="btn" id="importJsonBtn">Import JSON</button>
+      <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none" />
       <button class="btn" id="resetBtn">Réinitialiser</button>
     </div>
   </header>
 
   <div class="sets" id="setsBar"></div>
+
+  <div class="progress-box">
+    <div class="progress-top">
+      <span id="progressLabel">Progression INFO : 0%</span>
+      <span id="progressCounts">0 / 0 reçues</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
   <div class="stats" id="statsBar"></div>
 
   <div class="toolbar">
@@ -127,6 +175,19 @@
       <option value="Manquante">Manquante</option>
       <option value="Commandée">Commandée</option>
       <option value="Reçue">Reçue</option>
+    </select>
+    <select id="rarityFilter">
+      <option value="all">Toutes raretés</option>
+      <option value="Commune">Commune</option>
+      <option value="Super Rare">Super Rare</option>
+      <option value="Ultra Rare">Ultra Rare</option>
+      <option value="Secret Rare">Secret Rare</option>
+      <option value="Quarter Century Secret Rare">Quarter Century Secret Rare</option>
+    </select>
+    <select id="editionFilter">
+      <option value="all">Toutes éditions</option>
+      <option value="1re Édition">1re Édition</option>
+      <option value="Illimitée">Illimitée</option>
     </select>
   </div>
 
@@ -164,6 +225,7 @@
           <option value="Illimitée">Illimitée</option>
         </select>
       </label>
+      <label>Prix estimé (€) <input type="number" step="0.01" min="0" id="editPrice" /></label>
       <div class="modal-actions">
         <button class="btn" id="cancelModal">Annuler</button>
         <button class="btn active" id="saveModal">Enregistrer</button>
@@ -171,25 +233,66 @@
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     const SETS = ["INFO", "ROTA", "POTE", "DUNE", "BLGG", "MAMO", "MAMS", "BLZD", "YGLD"];
-    const STORAGE_KEY = "ygo_dex_state_v1";
+    const STORAGE_KEY = "ygo_dex_state_v3";
+
+    const SET_NAMES = {
+      INFO: "L'Infini Interdit",
+      ROTA: "Rage des Abysses",
+      POTE: "Le Pouvoir des Éléments",
+      DUNE: "Nexus du Duelliste",
+      BLGG: "Battles of Legend: Terminal Revenge",
+      MAMO: "Les Maîtres de l'Ancien Monde",
+      MAMS: "25th Anniversary Tin",
+      BLZD: "Blaze Dominion",
+      YGLD: "Yugi's Legendary Decks"
+    };
+
+    const SEED_CARDS = {
+      INFO: [
+        ["INFO-FR000", "Exodia le Légendaire", "Ultra Rare", 4.5],
+        ["INFO-FR001", "Le Nécro-Exodia Inarrêté", "Secret Rare", 9.0],
+        ["INFO-FR002", "Éveil de l'Exodia", "Super Rare", 1.5],
+        ["INFO-FR003", "Fiendsmith Engraver", "Ultra Rare", 25.0],
+        ["INFO-FR004", "Fiendsmith's Requiem", "Super Rare", 6.0],
+        ["INFO-FR005", "Lacrimosa la Fée Fiendsmith", "Commune", 1.2],
+        ["INFO-FR006", "Tenpai Dragon Genroku", "Super Rare", 3.5],
+        ["INFO-FR007", "Sangen Kaimen", "Ultra Rare", 7.0],
+        ["INFO-FR008", "Millennium Ankh", "Secret Rare", 18.0]
+      ],
+      ROTA: [
+        ["ROTA-FR000", "Dominus Impulse", "Secret Rare", 32.0],
+        ["ROTA-FR001", "Mulcharmy Fuwalos", "Secret Rare", 45.0],
+        ["ROTA-FR002", "Azamina Ilia Silvia", "Ultra Rare", 11.0],
+        ["ROTA-FR003", "Le Péché Originel d'Azamina", "Super Rare", 2.0],
+        ["ROTA-FR004", "Diabellze la Sorcière du Péché Originel", "Ultra Rare", 14.0],
+        ["ROTA-FR005", "Dragon Blanc aux Yeux Bleus Primitif", "Quarter Century Secret Rare", 38.0],
+        ["ROTA-FR006", "Magie Primitive", "Super Rare", 3.0],
+        ["ROTA-FR007", "Metalflame Swordsman", "Ultra Rare", 5.5],
+        ["ROTA-FR008", "Red-Eyes Black Fullmetal Dragon", "Secret Rare", 16.0]
+      ]
+    };
 
     function buildDefaultData() {
       const counts = { INFO: 101, ROTA: 101, POTE: 101, DUNE: 101, BLGG: 100, MAMO: 67, MAMS: 85, BLZD: 100, YGLD: 126 };
       const state = {};
       SETS.forEach((setCode) => {
         const total = counts[setCode] || 100;
+        const seeds = SEED_CARDS[setCode] || [];
         state[setCode] = [];
         for (let i = 0; i < total; i++) {
           const num = String(i).padStart(3, "0");
+          const seed = seeds[i];
           state[setCode].push({
-            ref: `${setCode}-FR${num}`,
-            name: `Carte ${setCode} #${num}`,
+            ref: seed ? seed[0] : `${setCode}-FR${num}`,
+            name: seed ? seed[1] : `${SET_NAMES[setCode] || setCode} #${num}`,
             status: "Manquante",
-            rarity: "Commune",
+            rarity: seed ? seed[2] : "Commune",
             edition: "1re Édition",
-            price: 1.0
+            price: seed ? seed[3] : 1.0
           });
         }
       });
@@ -199,29 +302,51 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
       } catch (e) {}
       return buildDefaultData();
     }
 
     let state = loadState();
-    let currentSet = "ROTA";
+    let currentSet = "INFO";
     let currentPage = 0;
     let editingIndex = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
+    function updateNetBadge() {
+      const badge = document.getElementById("netBadge");
+      const online = navigator.onLine;
+      badge.textContent = online ? "En ligne" : "Hors ligne";
+      badge.classList.toggle("offline", !online);
+    }
+
     function getFilteredCards() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const st = document.getElementById("statusFilter").value;
+      const rar = document.getElementById("rarityFilter").value;
+      const ed = document.getElementById("editionFilter").value;
       return (state[currentSet] || [])
         .map((card, idx) => ({ card, idx }))
         .filter(({ card }) => {
           const matchQ = !q || card.name.toLowerCase().includes(q) || card.ref.toLowerCase().includes(q);
           const matchS = st === "all" || card.status === st;
-          return matchQ && matchS;
+          const matchR = rar === "all" || card.rarity === rar;
+          const matchE = ed === "all" || (card.edition || "1re Édition") === ed;
+          return matchQ && matchS && matchR && matchE;
         });
     }
 
@@ -232,6 +357,7 @@
         const b = document.createElement("button");
         b.className = "btn" + (s === currentSet ? " active" : "");
         b.textContent = s;
+        b.title = SET_NAMES[s] || s;
         b.onclick = () => { currentSet = s; currentPage = 0; render(); };
         setsBar.appendChild(b);
       });
@@ -243,6 +369,11 @@
       const estMissingValue = cards
         .filter((c) => c.status === "Manquante")
         .reduce((acc, c) => acc + (Number(c.price) || 0), 0);
+      const pct = cards.length ? Math.round((received / cards.length) * 100) : 0;
+
+      document.getElementById("progressLabel").textContent = `${currentSet} — ${SET_NAMES[currentSet] || ""} (${pct}%)`;
+      document.getElementById("progressCounts").textContent = `${received} / ${cards.length} reçues`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
 
       document.getElementById("statsBar").innerHTML = `
         <div class="card-stat"><div class="ref">Reçues</div><strong>${received} / ${cards.length}</strong></div>
@@ -267,8 +398,9 @@
           <div>
             <div class="ref">${card.ref}</div>
             <div class="name">${card.name}</div>
+            <div class="meta">${card.edition || "1re Édition"} · ${(Number(card.price) || 0).toFixed(2)} €</div>
           </div>
-          <div>
+          <div class="badges">
             <span class="badge">${card.status}</span>
             <span class="badge">${card.rarity}</span>
           </div>
@@ -277,7 +409,7 @@
         grid.appendChild(div);
       });
 
-      document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} / ${totalPages}`;
+      document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} / ${totalPages} (${filtered.length} cartes)`;
     }
 
     function openModal(idx) {
@@ -288,6 +420,7 @@
       document.getElementById("editStatus").value = card.status;
       document.getElementById("editRarity").value = card.rarity;
       document.getElementById("editEdition").value = card.edition || "1re Édition";
+      document.getElementById("editPrice").value = Number(card.price) || 0;
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
@@ -302,20 +435,25 @@
       card.status = document.getElementById("editStatus").value;
       card.rarity = document.getElementById("editRarity").value;
       card.edition = document.getElementById("editEdition").value;
+      const parsedPrice = parseFloat(document.getElementById("editPrice").value);
+      card.price = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
       saveState();
       document.getElementById("modalBackdrop").classList.remove("open");
       render();
+      showToast("Carte enregistrée");
     };
 
     document.getElementById("prevPage").onclick = () => { if (currentPage > 0) { currentPage--; render(); } };
     document.getElementById("nextPage").onclick = () => { currentPage++; render(); };
     document.getElementById("searchInput").oninput = () => { currentPage = 0; render(); };
     document.getElementById("statusFilter").onchange = () => { currentPage = 0; render(); };
+    document.getElementById("rarityFilter").onchange = () => { currentPage = 0; render(); };
+    document.getElementById("editionFilter").onchange = () => { currentPage = 0; render(); };
 
     document.getElementById("exportCsvBtn").onclick = () => {
-      const rows = [["Référence", "Nom", "Statut", "Version possédée", "Édition", "Prix estimé"]];
+      const rows = [["Extension", "Référence", "Nom", "Statut", "Version possédée", "Édition", "Prix estimé"]];
       (state[currentSet] || []).forEach((c) => {
-        rows.push([c.ref, c.name, c.status, c.rarity, c.edition || "", c.price || 0]);
+        rows.push([currentSet, c.ref, c.name, c.status, c.rarity, c.edition || "", c.price || 0]);
       });
       const csv = rows.map((r) => r.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(";")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -325,6 +463,45 @@
       a.download = `ygo_dex_${currentSet}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast(`CSV ${currentSet} exporté`);
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const payload = JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), state }, null, 2);
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ygo_dex_collection_complete.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde JSON exportée");
+    };
+
+    document.getElementById("importJsonBtn").onclick = () => {
+      document.getElementById("importJsonFile").click();
+    };
+
+    document.getElementById("importJsonFile").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const importedState = parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
+          if (!importedState || typeof importedState !== "object") throw new Error("Format invalide");
+          state = importedState;
+          saveState();
+          currentPage = 0;
+          render();
+          showToast("Collection JSON importée");
+        } catch (err) {
+          showToast("Fichier JSON invalide");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
     };
 
     document.getElementById("resetBtn").onclick = () => {
@@ -332,7 +509,12 @@
       state = buildDefaultData();
       saveState();
       render();
+      showToast("Données réinitialisées");
     };
+
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+    updateNetBadge();
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
